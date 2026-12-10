@@ -1,41 +1,107 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Achievement Collections</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #171923;
-            color: white;
-            text-align: center;
-            padding: 50px 20px;
-        }
-
-        h1 {
-            color: #61dafb;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: auto;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <title>Achievement Tracker</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class="container">
-        <h1>Achievement Collections</h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Achievement Tracker">
+        <span class="brand-mark">AT</span>
+        <span>ACHIEVEMENT<span class="brand-light"> TRACKER</span></span>
+      </a>
+      <button class="settings-button" id="settingsButton" type="button" title="Configurações da API">
+        <span aria-hidden="true">⚙</span><span class="settings-label"> API</span>
+      </button>
+    </header>
 
-        <p>Suas coleções personalizadas
-           de achievements!</p>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">RETROACHIEVEMENTS · TRACKER PESSOAL</p>
+        <h1>Quem já conquistou?</h1>
+        <p class="intro-copy">Selecione um jogador para conferir as conquistas da coleção.</p>
+      </section>
 
-        <h2>Bem-vindo!</h2>
+      <section class="players-section" aria-labelledby="playersHeading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">01 / JOGADORES</p>
+            <h2 id="playersHeading">Escolha um jogador</h2>
+          </div>
+          <span class="section-note" id="playerCount">1 jogador</span>
+        </div>
+        <div class="player-strip" id="playerStrip" aria-label="Jogadores"></div>
+      </section>
 
-        <p>Em breve, suas coleções estarão aqui.</p>
-    </div>
+      <section class="achievements-section" aria-labelledby="achievementsHeading">
+        <div class="section-heading achievement-heading">
+          <div>
+            <p class="section-kicker">02 / COLEÇÃO</p>
+            <h2 id="achievementsHeading">Achievements selecionados</h2>
+          </div>
+          <span class="collection-count">01 ITEM</span>
+        </div>
+
+        <div class="status-line" id="statusLine" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Selecione um jogador para consultar.</span>
+        </div>
+
+        <div class="achievement-grid" id="achievementGrid">
+          <article class="achievement-card" data-achievement-id="607036">
+            <div class="achievement-art-wrap">
+              <img class="achievement-art is-locked" src="mario.png" alt="Imagem do achievement Bowser Disposer"
+                   onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="image-fallback" hidden>🏆</div>
+              <span class="unlock-stamp" aria-hidden="true">✓</span>
+            </div>
+            <div class="achievement-info">
+              <div class="achievement-meta">
+                <span class="console-tag">SUPER NINTENDO</span>
+                <span class="points-tag">25 PTS</span>
+              </div>
+              <h3>Bowser Disposer</h3>
+              <p>Beat Bowser and save the princess.</p>
+              <div class="achievement-footer">
+                <span class="game-name">Super Mario World</span>
+                <a href="https://retroachievements.org/achievement/607036" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
+              </div>
+            </div>
+            <div class="achievement-state" id="achievementState">Aguardando consulta</div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>ACHIEVEMENT TRACKER</span>
+      <span>Dados consultados no RetroAchievements</span>
+    </footer>
+  </div>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-top">
+        <div>
+          <p class="section-kicker">CONFIGURAÇÃO</p>
+          <h2>Conexão com o RetroAchievements</h2>
+        </div>
+        <button class="close-button" value="cancel" aria-label="Fechar">×</button>
+      </div>
+      <label for="apiKey">Web API Key</label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua API Key aqui">
+      <p class="dialog-help">A chave fica somente nesta sessão do navegador. Ela não é gravada no repositório. Não publique sua chave no código.</p>
+      <div class="dialog-actions">
+        <button type="button" class="text-button" id="clearKey">Limpar chave</button>
+        <button type="button" class="primary-button" id="saveKey">Salvar nesta sessão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
 </body>
 </html>

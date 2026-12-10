@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #10131d;
+  --panel: #191e2b;
+  --panel-2: #202738;
+  --line: rgba(255,255,255,.09);
+  --muted: #929caf;
+  --text: #f4f6fb;
+  --accent: #a6f36b;
+  --accent-dark: #6fb43e;
+  --blue: #72c9ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  background: radial-gradient(ellipse at 50% -15%, #29344c 0, transparent 47%), var(--bg);
+  font-family: Inter, system-ui, sans-serif;
+}
+button, input { font: inherit; }
+.app-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.topbar { height: 76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; font-weight:800; letter-spacing:.08em; font-size:13px; }
+.brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; color:#10131d; background:var(--accent); font-family:"Barlow Condensed",sans-serif; font-size:19px; font-weight:800; letter-spacing:0; }
+.brand-light { color:var(--muted); font-weight:600; }
+.settings-button { border:1px solid var(--line); border-radius:10px; color:var(--text); background:var(--panel); padding:9px 13px; cursor:pointer; }
+.settings-button:hover { border-color:var(--accent); }
+main { padding:48px 0 30px; }
+.intro { margin-bottom:43px; }
+.eyebrow, .section-kicker { margin:0 0 10px; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.17em; }
+h1, h2, h3, p { margin-top:0; }
+h1 { margin-bottom:9px; font-family:"Barlow Condensed",sans-serif; font-size:clamp(38px, 6vw, 58px); line-height:1; letter-spacing:.01em; text-transform:uppercase; }
+.intro-copy { margin:0; color:var(--muted); font-size:14px; }
+.players-section, .achievements-section { margin-top:38px; }
+.section-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:17px; }
+.section-heading h2 { margin:0; font-family:"Barlow Condensed",sans-serif; font-size:27px; text-transform:uppercase; letter-spacing:.025em; }
+.section-kicker { margin-bottom:5px; font-size:9px; }
+.section-note, .collection-count { color:var(--muted); font-size:11px; letter-spacing:.08em; }
+.player-strip { display:flex; gap:13px; overflow-x:auto; padding:4px 2px 14px; scrollbar-width:thin; scrollbar-color:#46516a transparent; }
+.player-card { flex:0 0 112px; min-height:135px; display:flex; flex-direction:column; align-items:center; gap:9px; padding:12px 8px 10px; border:1px solid transparent; border-radius:15px; background:transparent; color:var(--muted); cursor:pointer; transition:.18s ease; }
+.player-card:hover { background:rgba(255,255,255,.035); color:var(--text); }
+.player-card.active { background:rgba(166,243,107,.08); border-color:rgba(166,243,107,.65); color:var(--text); box-shadow:0 0 0 1px rgba(166,243,107,.08), 0 8px 28px rgba(0,0,0,.16); }
+.avatar-wrap { position:relative; width:76px; height:76px; border-radius:50%; padding:3px; background:#30394c; }
+.player-card.active .avatar-wrap { background:var(--accent); }
+.avatar { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; background:#252e40; }
+.avatar-fallback { width:100%; height:100%; border-radius:50%; display:grid; place-items:center; background:#2a3549; color:var(--blue); font-weight:800; font-size:21px; }
+.player-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; }
+.player-role { color:var(--muted); font-size:9px; letter-spacing:.09em; text-transform:uppercase; }
+.add-player { border:1px dashed #46516a; background:rgba(255,255,255,.018); }
+.add-player .avatar-wrap { display:grid; place-items:center; border:1px dashed #66738b; background:transparent; color:var(--accent); font-size:29px; }
+.add-player:hover { border-color:var(--accent); }
+.status-line { display:flex; align-items:center; gap:9px; min-height:40px; margin:8px 0 17px; padding:0 13px; border:1px solid var(--line); border-radius:10px; color:var(--muted); font-size:11px; background:rgba(255,255,255,.018); }
+.status-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#768197; }
+.status-line.loading .status-dot { background:#f5c35b; box-shadow:0 0 0 4px rgba(245,195,91,.12); }
+.status-line.success .status-dot { background:var(--accent); box-shadow:0 0 0 4px rgba(166,243,107,.12); }
+.status-line.error .status-dot { background:#ff7373; }
+.achievement-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:16px; }
+.achievement-card { position:relative; display:grid; grid-template-columns:116px minmax(0,1fr); gap:17px; padding:17px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:linear-gradient(135deg, rgba(35,44,62,.94), rgba(24,29,42,.94)); }
+.achievement-art-wrap { position:relative; align-self:start; width:116px; height:116px; border-radius:13px; overflow:hidden; background:#111722; border:1px solid rgba(255,255,255,.08); }
+.achievement-art { width:100%; height:100%; object-fit:cover; display:block; transition:filter .2s, opacity .2s; }
+.achievement-art.is-locked { filter:grayscale(1); opacity:.22; }
+.achievement-art.is-unlocked { filter:none; opacity:1; }
+.image-fallback { width:100%; height:100%; display:grid; place-items:center; font-size:42px; }
+.unlock-stamp { position:absolute; right:7px; bottom:7px; width:27px; height:27px; display:none; place-items:center; border-radius:50%; color:#14200e; background:var(--accent); font-weight:900; box-shadow:0 3px 10px #0008; }
+.achievement-card.unlocked .unlock-stamp { display:grid; }
+.achievement-info { min-width:0; display:flex; flex-direction:column; }
+.achievement-meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.08em; }
+.points-tag { color:var(--accent); white-space:nowrap; }
+.achievement-info h3 { margin:12px 0 5px; font-family:"Barlow Condensed",sans-serif; font-size:25px; line-height:1; text-transform:uppercase; }
+.achievement-info p { margin:0; color:#aab3c3; font-size:11px; line-height:1.5; }
+.achievement-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:13px; }
+.game-name { color:var(--muted); font-size:10px; }
+.achievement-footer a { color:var(--blue); text-decoration:none; font-size:10px; font-weight:700; }
+.achievement-footer a:hover { text-decoration:underline; }
+.achievement-state { grid-column:1/-1; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+.achievement-card.unlocked .achievement-state { color:var(--accent); }
+footer { display:flex; justify-content:space-between; gap:12px; padding:24px 0 28px; margin-top:25px; border-top:1px solid var(--line); color:#687386; font-size:9px; letter-spacing:.1em; }
+.settings-dialog { width:min(460px, calc(100% - 28px)); border:1px solid #3b465b; border-radius:17px; padding:24px; color:var(--text); background:#1a2030; box-shadow:0 25px 90px #000b; }
+.settings-dialog::backdrop { background:rgba(3,5,10,.75); backdrop-filter:blur(4px); }
+.dialog-top { display:flex; justify-content:space-between; gap:12px; margin-bottom:23px; }
+.dialog-top h2 { margin:0; font-family:"Barlow Condensed",sans-serif; font-size:25px; text-transform:uppercase; }
+.close-button { width:30px; height:30px; border:0; border-radius:8px; color:var(--muted); background:#293246; font-size:23px; cursor:pointer; }
+.settings-dialog label { display:block; margin-bottom:8px; color:#c8d0df; font-size:12px; font-weight:700; }
+.settings-dialog input { width:100%; padding:12px; border:1px solid #46516a; border-radius:9px; outline:none; color:var(--text); background:#101521; }
+.settings-dialog input:focus { border-color:var(--accent); }
+.dialog-help { margin:10px 0 20px; color:var(--muted); font-size:11px; line-height:1.55; }
+.dialog-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.text-button { border:0; color:var(--muted); background:transparent; cursor:pointer; font-size:11px; }
+.primary-button { border:0; border-radius:9px; padding:11px 14px; color:#15200f; background:var(--accent); font-size:11px; font-weight:800; cursor:pointer; }
+@media (max-width:600px) {
+  .app-shell { width:calc(100% - 30px); }
+  .topbar { height:64px; }
+  main { padding-top:35px; }
+  .intro { margin-bottom:34px; }
+  .section-heading h2 { font-size:24px; }
+  .player-card { flex-basis:98px; min-height:124px; }
+  .avatar-wrap { width:68px; height:68px; }
+  .achievement-card { grid-template-columns:88px minmax(0,1fr); gap:13px; padding:13px; }
+  .achievement-art-wrap { width:88px; height:88px; }
+  .achievement-info h3 { font-size:22px; margin-top:9px; }
+  .achievement-info p { font-size:10px; }
+  .achievement-footer { padding-top:9px; }
+  .achievement-state { margin-top:1px; }
+  footer { flex-direction:column; }
+}
+@media (max-width:370px) {
+  .achievement-card { grid-template-columns:74px minmax(0,1fr); gap:10px; }
+  .achievement-art-wrap { width:74px; height:74px; }
+  .achievement-meta { font-size:8px; }
+  .achievement-info h3 { font-size:20px; }
+}

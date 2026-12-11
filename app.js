@@ -80,7 +80,7 @@ function renderAchievements() {
         <p>${item.description}</p>
         <div class="achievement-footer">
           <span class="game-name">${item.game}</span>
-          <a href="https://retroachievements.org{item.id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
+          <a href="https://retroachievements.org/achievement/${item.id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
         </div>
       </div>
       <div class="achievement-state">Aguardando consulta</div>

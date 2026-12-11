@@ -69,10 +69,10 @@ function renderAchievements() {
           <span class="console-tag">${cached.console || "CARREGANDO..."}</span>
           <span class="points-tag">${initialPoints}</span>
         </div>
-        <h3>${cached.title || `Achievement #${id}`}</h3>
+        <h3>${cached.game || `Achievement #${id}`}</h3>
         <p>${cached.description || "Buscando detalhes no RetroAchievements..."}</p>
         <div class="achievement-footer">
-          <span class="game-name">${cached.game || "Carregando jogo..."}</span>
+          <span class="game-name">${cached.title || "Carregando jogo..."}</span>
           <a href="https://retroachievements.org/achievement/${id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
         </div>
       </div>

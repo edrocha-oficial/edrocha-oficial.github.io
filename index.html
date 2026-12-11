@@ -40,7 +40,7 @@
             <p class="section-kicker">02 / COLEÇÃO</p>
             <h2 id="achievementsHeading">Achievements selecionados</h2>
           </div>
-          <span class="collection-count">02 ITENS</span>
+          <span class="collection-count" id="collectionCount">00 ITENS</span>
         </div>
 
         <div class="status-line" id="statusLine" role="status" aria-live="polite">
@@ -48,51 +48,7 @@
           <span>Selecione um jogador para consultar.</span>
         </div>
 
-        <div class="achievement-grid" id="achievementGrid">
-          <article class="achievement-card" data-achievement-id="607036">
-            <div class="achievement-art-wrap">
-              <img class="achievement-art is-locked" src="mario.png" alt="Imagem do achievement Bowser Disposer"
-                   onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-              <div class="image-fallback" hidden>🏆</div>
-              <span class="unlock-stamp" aria-hidden="true">✓</span>
-            </div>
-            <div class="achievement-info">
-              <div class="achievement-meta">
-                <span class="console-tag">SUPER NINTENDO</span>
-                <span class="points-tag">25 PTS</span>
-              </div>
-              <h3>Bowser Disposer</h3>
-              <p>Beat Bowser and save the princess.</p>
-              <div class="achievement-footer">
-                <span class="game-name">Super Mario World</span>
-                <a href="https://retroachievements.org" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
-              </div>
-            </div>
-            <div class="achievement-state">Aguardando consulta</div>
-          </article>
-
-          <article class="achievement-card" data-achievement-id="32">
-            <div class="achievement-art-wrap">
-              <img class="achievement-art is-locked" src="sonic.png" alt="Imagem do achievement The Final Encounter"
-                   onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-              <div class="image-fallback" hidden>🏆</div>
-              <span class="unlock-stamp" aria-hidden="true">✓</span>
-            </div>
-            <div class="achievement-info">
-              <div class="achievement-meta">
-                <span class="console-tag">MEGA DRIVE</span>
-                <span class="points-tag">10 PTS</span>
-              </div>
-              <h3>The Final Encounter</h3>
-              <p>Complete Final Zone.</p>
-              <div class="achievement-footer">
-                <span class="game-name">Sonic the Hedgehog</span>
-                <a href="https://retroachievements.org" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
-              </div>
-            </div>
-            <div class="achievement-state">Aguardando consulta</div>
-          </article>
-        </div>
+        <div class="achievement-grid" id="achievementGrid"></div>
       </section>
     </main>
 
@@ -101,25 +57,6 @@
       <span>Dados consultados no RetroAchievements</span>
     </footer>
   </div>
-
-  <dialog id="settingsDialog" class="settings-dialog">
-    <form method="dialog" id="settingsForm">
-      <div class="dialog-top">
-        <div>
-          <p class="section-kicker">CONFIGURAÇÃO</p>
-          <h2>Conexão com o RetroAchievements</h2>
-        </div>
-        <button class="close-button" value="cancel" aria-label="Fechar">×</button>
-      </div>
-      <label for="apiKey">Web API Key</label>
-      <input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua API Key aqui">
-      <p class="dialog-help">A chave fica somente nesta sessão do navegador. Ela não é gravada no repositório. Não publique sua chave no código.</p>
-      <div class="dialog-actions">
-        <button type="button" class="text-button" id="clearKey">Limpar chave</button>
-        <button type="button" class="primary-button" id="saveKey">Salvar nesta sessão</button>
-      </div>
-    </form>
-  </dialog>
 
   <script src="app.js"></script>
 </body>

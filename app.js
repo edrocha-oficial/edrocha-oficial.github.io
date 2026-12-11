@@ -3,7 +3,7 @@
 // Somente conquistas obtidas no modo Hardcore são consideradas válidas.
 
 const BACKEND_URL = "https://achievement-tracker-api.ed-andersonrs.workers.dev";
-const RA_BADGE_BASE = "https://retroachievements.org";
+const RA_BADGE_BASE = "https://retroachievements.org/Badge";
 
 // Basta listar os Achievement IDs desejados!
 const ACHIEVEMENT_IDS = [
@@ -52,12 +52,14 @@ function renderAchievements() {
     article.dataset.achievementId = id;
 
     const initialBadge = getBadgeUrl(cached.badgeName, false);
+    const initialAlt = cached.title ? `Imagem do achievement ${cached.title}` : `Imagem do achievement #${id}`;
+    const initialPoints = cached.points !== undefined ? `${cached.points} PTS` : "-- PTS";
 
     article.innerHTML = `
       <div class="achievement-art-wrap">
         <img class="achievement-art is-locked"
              src="${initialBadge}"
-             alt="Imagem do achievement ${cached.title || `#${id}`}"
+             alt="${initialAlt}"
              ${initialBadge ? "" : "hidden"}>
         <div class="image-fallback" ${initialBadge ? "hidden" : ""}>🏆</div>
         <span class="unlock-stamp" aria-hidden="true">✓</span>
@@ -65,13 +67,13 @@ function renderAchievements() {
       <div class="achievement-info">
         <div class="achievement-meta">
           <span class="console-tag">${cached.console || "CARREGANDO..."}</span>
-          <span class="points-tag">${cached.points !== undefined ? `${cached.points} PTS` : "-- PTS"}</span>
+          <span class="points-tag">${initialPoints}</span>
         </div>
         <h3>${cached.title || `Achievement #${id}`}</h3>
         <p>${cached.description || "Buscando detalhes no RetroAchievements..."}</p>
         <div class="achievement-footer">
           <span class="game-name">${cached.game || "Carregando jogo..."}</span>
-          <a href="https://retroachievements.org{id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
+          <a href="https://retroachievements.org/achievement/${id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
         </div>
       </div>
       <div class="achievement-state">Aguardando consulta</div>
@@ -155,7 +157,7 @@ function renderPlayers() {
 }
 
 function setStatus(message, kind = "") {
-  statusLine.className = `status-line ${kind}`;
+  statusLine.className = `status-line ${kind}`.trim();
   statusLine.innerHTML = `<span class="status-dot"></span><span></span>`;
   statusLine.querySelector("span:last-child").textContent = message;
 }
@@ -275,7 +277,6 @@ function updateAchievementCard(id, result) {
   const card = document.querySelector(`[data-achievement-id="${id}"]`);
   if (!card) return;
 
-  // Atualiza o cache local com os metadados vindos do backend
   const prev = achievementCache.get(id) || {};
   const meta = {
     title: result.title || prev.title,
@@ -287,7 +288,6 @@ function updateAchievementCard(id, result) {
   };
   achievementCache.set(id, meta);
 
-  // Preenche os textos do card dinamicamente
   if (meta.console) card.querySelector(".console-tag").textContent = meta.console;
   if (meta.points !== undefined) card.querySelector(".points-tag").textContent = `${meta.points} PTS`;
   if (meta.title) {
@@ -297,34 +297,44 @@ function updateAchievementCard(id, result) {
     if (imgEl) imgEl.alt = `Imagem do achievement ${meta.title}`;
   }
   if (meta.description) card.querySelector("p").textContent = meta.description;
-if (meta.game) card.querySelector(".game-name").textContent = meta.game;
-const img = card.querySelector(".achievement-art");
-const state = card.querySelector(".achievement-state");
-const badgeUrl = getBadgeUrl(meta.badgeName, result.unlocked);
-if (img && badgeUrl) {
-img.src = badgeUrl;
+  if (meta.game) card.querySelector(".game-name").textContent = meta.game;
+
+  const img = card.querySelector(".achievement-art");
+  const state = card.querySelector(".achievement-state");
+
+  const badgeUrl = getBadgeUrl(meta.badgeName, result.unlocked);
+  if (img && badgeUrl) {
+    img.src = badgeUrl;
+  }
+
+  if (result.unlocked) {
+    card.classList.add("unlocked");
+
+    if (img) {
+      img.classList.add("is-unlocked");
+      img.classList.remove("is-locked");
+    }
+
+    const date = result.dateAwarded
+      ? new Date(result.dateAwarded).toLocaleDateString("pt-BR")
+      : "";
+
+    state.textContent = date
+      ? `Conquistado em ${date} · Hardcore`
+      : "Conquistado · Hardcore";
+
+  } else {
+    card.classList.remove("unlocked");
+
+    if (img) {
+      img.classList.add("is-locked");
+      img.classList.remove("is-unlocked");
+    }
+
+    state.textContent = "Ainda não conquistado no modo Hardcore";
+  }
 }
-if (result.unlocked) {
-card.classList.add("unlocked");
-if (img) {
-img.classList.add("is-unlocked");
-img.classList.remove("is-locked");
-}
-const date = result.dateAwarded
-? new Date(result.dateAwarded).toLocaleDateString("pt-BR")
-: "";
-state.textContent = date
-? Conquistado em ${date} · Hardcore
-: "Conquistado · Hardcore";
-} else {
-card.classList.remove("unlocked");
-if (img) {
-img.classList.add("is-locked");
-img.classList.remove("is-unlocked");
-}
-state.textContent = "Ainda não conquistado no modo Hardcore";
-}
-}
+
 //loadSavedPlayers();
 renderPlayers();
 renderAchievements();

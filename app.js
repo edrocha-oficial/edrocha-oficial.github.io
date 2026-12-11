@@ -1,4 +1,3 @@
-
 // Achievement Tracker — versão com backend Cloudflare Worker
 // A API Key do RetroAchievements fica protegida no backend.
 // Somente conquistas obtidas no modo Hardcore são consideradas válidas.
@@ -12,6 +11,13 @@ const ACHIEVEMENTS = [
     game: "Super Mario World",
     gameId: 228,
     description: "Beat Bowser and save the princess."
+  },
+  {
+    id: 32,
+    title: "The Final Encounter",
+    game: "Sonic the Hedgehog",
+    gameId: 1,
+    description: "Complete Final Zone."
   }
 ];
 
@@ -160,23 +166,23 @@ async function checkSelectedPlayer() {
   setStatus(`Consultando achievements Hardcore de ${username}…`, "loading");
 
   try {
+    let unlockedCount = 0;
+
     for (const achievement of ACHIEVEMENTS) {
       const earned = await findUserUnlock(achievement.id, username);
+      if (earned) unlockedCount++;
       updateAchievementCard(achievement.id, earned);
     }
 
-    const card = document.querySelector(
-      `[data-achievement-id="${ACHIEVEMENTS[0].id}"]`
-    );
+    const total = ACHIEVEMENTS.length;
 
-    const unlocked = card?.classList.contains("unlocked");
-
-    setStatus(
-      unlocked
-        ? `${username} conquistou ${ACHIEVEMENTS[0].title} no modo Hardcore!`
-        : `${username} ainda não conquistou ${ACHIEVEMENTS[0].title} no modo Hardcore.`,
-      unlocked ? "success" : ""
-    );
+    if (unlockedCount === 0) {
+      setStatus(`${username} ainda não conquistou nenhum dos ${total} achievements no modo Hardcore.`, "");
+    } else if (unlockedCount === total) {
+      setStatus(`${username} conquistou todos os ${total} achievements no modo Hardcore!`, "success");
+    } else {
+      setStatus(`${username} conquistou ${unlockedCount} de ${total} achievements no modo Hardcore!`, "success");
+    }
 
   } catch (error) {
     console.error(error);

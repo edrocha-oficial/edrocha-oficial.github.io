@@ -26,7 +26,37 @@ const ACHIEVEMENTS = [
     game: "Sonic the Hedgehog",
     gameId: 1,
     description: "Complete Final Zone."
-  }
+  },
+  {
+    id: 1288,
+    badgeName: "",
+    console: "SUPER NINTENDO",
+    points: 10,
+    title: "This Is Wonderful!",
+    game: "Aladdin",
+    gameId: 379,
+    description: "."
+  },
+  {
+    id: 22316,
+    badgeName: "",
+    console: "SUPER NINTENDO",
+    points: 25,
+    title: "Who's the Rookie Now?!",
+    game: "Rock n' Roll Racing",
+    gameId: 237,
+    description: "."
+  },
+   {
+    id: 1881,
+    badgeName: "",
+    console: "SUPER NINTENDO",
+    points: 25,
+    title: "Mission Complete",
+    game: "Super Metroid",
+    gameId: 236,
+    description: "."
+  } 
 ];
 
 const DEFAULT_PLAYERS = [

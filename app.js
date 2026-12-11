@@ -3,7 +3,7 @@
 // Somente conquistas obtidas no modo Hardcore são consideradas válidas.
 
 const BACKEND_URL = "https://achievement-tracker-api.ed-andersonrs.workers.dev";
-const RA_BADGE_BASE = "https://retroachievements.org";
+const RA_BADGE_BASE = "https://retroachievements.org/Badge";
 
 
 const ACHIEVEMENTS = [
@@ -43,7 +43,9 @@ const collectionCount = document.getElementById("collectionCount");
 
 function getBadgeUrl(badgeName, isUnlocked) {
   if (!badgeName) return "";
+
   const clean = String(badgeName).replace(/\.png$/i, "");
+
   return isUnlocked
     ? `${RA_BADGE_BASE}/${clean}.png`
     : `${RA_BADGE_BASE}/${clean}_lock.png`;

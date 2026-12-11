@@ -336,3 +336,4 @@ function updateAchievementCard(achievement, result) {
 //loadSavedPlayers();
 renderPlayers();
 renderAchievements();
+checkSelectedPlayer()

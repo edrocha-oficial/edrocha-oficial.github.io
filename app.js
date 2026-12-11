@@ -279,10 +279,10 @@ function updateAchievementCard(id, result) {
 
   const prev = achievementCache.get(id) || {};
   const meta = {
-    title: result.title || prev.title,
+    title: result.game || prev.game,
     description: result.description || prev.description,
     points: result.points ?? prev.points,
-    game: result.game || prev.game,
+    game: result.title || prev.title,
     console: result.console || prev.console,
     badgeName: result.badgeName || prev.badgeName
   };

@@ -3,60 +3,15 @@
 // Somente conquistas obtidas no modo Hardcore são consideradas válidas.
 
 const BACKEND_URL = "https://achievement-tracker-api.ed-andersonrs.workers.dev";
-const RA_BADGE_BASE = "https://retroachievements.org/Badge";
+const RA_BADGE_BASE = "https://retroachievements.org";
 
-
-const ACHIEVEMENTS = [
-  {
-    id: 2275,
-    badgeName: "",
-    console: "SUPER NINTENDO",
-    points: 25,
-    title: "Bowser Disposer",
-    game: "Super Mario World",
-    gameId: 228,
-    description: "Beat Bowser and save the princess."
-  },
-  {
-    id: 21,
-    badgeName: "",
-    console: "MEGA DRIVE",
-    points: 10,
-    title: "The Final Encounter",
-    game: "Sonic the Hedgehog",
-    gameId: 1,
-    description: "Complete Final Zone."
-  },
-  {
-    id: 1288,
-    badgeName: "",
-    console: "SUPER NINTENDO",
-    points: 10,
-    title: "This Is Wonderful!",
-    game: "Aladdin",
-    gameId: 379,
-    description: "."
-  },
-  {
-    id: 22316,
-    badgeName: "",
-    console: "SUPER NINTENDO",
-    points: 25,
-    title: "Who's the Rookie Now?!",
-    game: "Rock n' Roll Racing",
-    gameId: 237,
-    description: "."
-  },
-   {
-    id: 1881,
-    badgeName: "",
-    console: "SUPER NINTENDO",
-    points: 25,
-    title: "Mission Complete",
-    game: "Super Metroid",
-    gameId: 236,
-    description: "."
-  } 
+// Basta listar os Achievement IDs desejados!
+const ACHIEVEMENT_IDS = [
+  2275,   // Bowser Disposer (Super Mario World)
+  21,     // The Final Encounter (Sonic the Hedgehog)
+  1288,   // This Is Wonderful! (Aladdin)
+  22316,  // Who's the Rookie Now?! (Rock n' Roll Racing)
+  1881    // Mission Complete (Super Metroid)
 ];
 
 const DEFAULT_PLAYERS = [
@@ -68,6 +23,9 @@ const DEFAULT_PLAYERS = [
 let players = [...DEFAULT_PLAYERS];
 let selectedPlayer = "homes1ckal1en";
 
+// Cache em memória dos metadados para não perder título/jogo ao trocar de jogador
+const achievementCache = new Map();
+
 const playerStrip = document.getElementById("playerStrip");
 const statusLine = document.getElementById("statusLine");
 const achievementGrid = document.getElementById("achievementGrid");
@@ -75,9 +33,7 @@ const collectionCount = document.getElementById("collectionCount");
 
 function getBadgeUrl(badgeName, isUnlocked) {
   if (!badgeName) return "";
-
   const clean = String(badgeName).replace(/\.png$/i, "");
-
   return isUnlocked
     ? `${RA_BADGE_BASE}/${clean}.png`
     : `${RA_BADGE_BASE}/${clean}_lock.png`;
@@ -86,35 +42,36 @@ function getBadgeUrl(badgeName, isUnlocked) {
 function renderAchievements() {
   achievementGrid.innerHTML = "";
 
-  const total = ACHIEVEMENTS.length;
+  const total = ACHIEVEMENT_IDS.length;
   collectionCount.textContent = `${String(total).padStart(2, "0")} ${total === 1 ? "ITEM" : "ITENS"}`;
 
-  ACHIEVEMENTS.forEach(item => {
+  ACHIEVEMENT_IDS.forEach(id => {
+    const cached = achievementCache.get(id) || {};
     const article = document.createElement("article");
     article.className = "achievement-card";
-    article.dataset.achievementId = item.id;
+    article.dataset.achievementId = id;
 
-    const initialBadge = getBadgeUrl(item.badgeName, false);
+    const initialBadge = getBadgeUrl(cached.badgeName, false);
 
     article.innerHTML = `
       <div class="achievement-art-wrap">
         <img class="achievement-art is-locked"
              src="${initialBadge}"
-             alt="Imagem do achievement ${item.title}"
+             alt="Imagem do achievement ${cached.title || `#${id}`}"
              ${initialBadge ? "" : "hidden"}>
         <div class="image-fallback" ${initialBadge ? "hidden" : ""}>🏆</div>
         <span class="unlock-stamp" aria-hidden="true">✓</span>
       </div>
       <div class="achievement-info">
         <div class="achievement-meta">
-          <span class="console-tag">${item.console}</span>
-          <span class="points-tag">${item.points} PTS</span>
+          <span class="console-tag">${cached.console || "CARREGANDO..."}</span>
+          <span class="points-tag">${cached.points !== undefined ? `${cached.points} PTS` : "-- PTS"}</span>
         </div>
-        <h3>${item.title}</h3>
-        <p>${item.description}</p>
+        <h3>${cached.title || `Achievement #${id}`}</h3>
+        <p>${cached.description || "Buscando detalhes no RetroAchievements..."}</p>
         <div class="achievement-footer">
-          <span class="game-name">${item.game}</span>
-          <a href="https://retroachievements.org/achievement/${item.id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
+          <span class="game-name">${cached.game || "Carregando jogo..."}</span>
+          <a href="https://retroachievements.org{id}" target="_blank" rel="noopener noreferrer">Ver no RA ↗</a>
         </div>
       </div>
       <div class="achievement-state">Aguardando consulta</div>
@@ -237,14 +194,11 @@ function loadSavedPlayers() {
   } catch (_) {}
 }
 
-
-async function findUserUnlock(achievement, username) {
+async function findUserUnlock(achievementId, username) {
   const url = new URL(`${BACKEND_URL}/api/unlock`);
-  url.searchParams.set("achievementId", achievement.id);
-  url.searchParams.set("gameId", achievement.gameId);
+  url.searchParams.set("achievementId", achievementId);
   url.searchParams.set("username", username);
-  // ... restante da função permanece igual
-  
+
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -268,22 +222,20 @@ async function findUserUnlock(achievement, username) {
 async function checkSelectedPlayer() {
   const username = selectedPlayer;
 
-  
-  
   resetAchievementCards();
   setStatus(`Consultando achievements Hardcore de ${username}…`, "loading");
 
   try {
     let unlockedCount = 0;
 
-    for (const achievement of ACHIEVEMENTS) {
-      const result = await findUserUnlock(achievement, username);
+    for (const id of ACHIEVEMENT_IDS) {
+      const result = await findUserUnlock(id, username);
 
       if (result.unlocked) unlockedCount++;
-      updateAchievementCard(achievement, result);
+      updateAchievementCard(id, result);
     }
 
-    const total = ACHIEVEMENTS.length;
+    const total = ACHIEVEMENT_IDS.length;
 
     if (unlockedCount === 0) {
       setStatus(`${username} ainda não conquistou nenhum dos ${total} achievements no modo Hardcore.`, "");
@@ -304,13 +256,13 @@ function resetAchievementCards() {
     card.classList.remove("unlocked");
 
     const id = Number(card.dataset.achievementId);
-    const item = ACHIEVEMENTS.find(a => a.id === id);
+    const cached = achievementCache.get(id);
     const img = card.querySelector(".achievement-art");
 
     if (img) {
       img.classList.add("is-locked");
       img.classList.remove("is-unlocked");
-      const lockedUrl = getBadgeUrl(item?.badgeName, false);
+      const lockedUrl = getBadgeUrl(cached?.badgeName, false);
       if (lockedUrl) img.src = lockedUrl;
     }
 
@@ -319,51 +271,61 @@ function resetAchievementCards() {
   });
 }
 
-function updateAchievementCard(achievement, result) {
-  const card = document.querySelector(`[data-achievement-id="${achievement.id}"]`);
+function updateAchievementCard(id, result) {
+  const card = document.querySelector(`[data-achievement-id="${id}"]`);
   if (!card) return;
 
-  const img = card.querySelector(".achievement-art");
-  const state = card.querySelector(".achievement-state");
+  // Atualiza o cache local com os metadados vindos do backend
+  const prev = achievementCache.get(id) || {};
+  const meta = {
+    title: result.title || prev.title,
+    description: result.description || prev.description,
+    points: result.points ?? prev.points,
+    game: result.game || prev.game,
+    console: result.console || prev.console,
+    badgeName: result.badgeName || prev.badgeName
+  };
+  achievementCache.set(id, meta);
 
-  // Usa o badgeName retornado pelo Worker (se disponível) ou o definido no array
-  const badgeCode = result.badgeName || achievement.badgeName;
-  if (result.badgeName) achievement.badgeName = result.badgeName;
-
-  const badgeUrl = getBadgeUrl(badgeCode, result.unlocked);
-  if (img && badgeUrl) {
-    img.src = badgeUrl;
+  // Preenche os textos do card dinamicamente
+  if (meta.console) card.querySelector(".console-tag").textContent = meta.console;
+  if (meta.points !== undefined) card.querySelector(".points-tag").textContent = `${meta.points} PTS`;
+  if (meta.title) {
+    const titleEl = card.querySelector("h3");
+    titleEl.textContent = meta.title;
+    const imgEl = card.querySelector(".achievement-art");
+    if (imgEl) imgEl.alt = `Imagem do achievement ${meta.title}`;
   }
-
-  if (result.unlocked) {
-    card.classList.add("unlocked");
-
-    if (img) {
-      img.classList.add("is-unlocked");
-      img.classList.remove("is-locked");
-    }
-
-    const date = result.dateAwarded
-      ? new Date(result.dateAwarded).toLocaleDateString("pt-BR")
-      : "";
-
-    state.textContent = date
-      ? `Conquistado em ${date} · Hardcore`
-      : "Conquistado · Hardcore";
-
-  } else {
-    card.classList.remove("unlocked");
-
-    if (img) {
-      img.classList.add("is-locked");
-      img.classList.remove("is-unlocked");
-    }
-
-    state.textContent = "Ainda não conquistado no modo Hardcore";
-  }
+  if (meta.description) card.querySelector("p").textContent = meta.description;
+if (meta.game) card.querySelector(".game-name").textContent = meta.game;
+const img = card.querySelector(".achievement-art");
+const state = card.querySelector(".achievement-state");
+const badgeUrl = getBadgeUrl(meta.badgeName, result.unlocked);
+if (img && badgeUrl) {
+img.src = badgeUrl;
 }
-
+if (result.unlocked) {
+card.classList.add("unlocked");
+if (img) {
+img.classList.add("is-unlocked");
+img.classList.remove("is-locked");
+}
+const date = result.dateAwarded
+? new Date(result.dateAwarded).toLocaleDateString("pt-BR")
+: "";
+state.textContent = date
+? Conquistado em ${date} · Hardcore
+: "Conquistado · Hardcore";
+} else {
+card.classList.remove("unlocked");
+if (img) {
+img.classList.add("is-locked");
+img.classList.remove("is-unlocked");
+}
+state.textContent = "Ainda não conquistado no modo Hardcore";
+}
+}
 //loadSavedPlayers();
 renderPlayers();
 renderAchievements();
-checkSelectedPlayer()
+checkSelectedPlayer();

@@ -5,6 +5,7 @@
 const BACKEND_URL = "https://workers.dev";
 const RA_BADGE_BASE = "https://retroachievements.org";
 
+
 const ACHIEVEMENTS = [
   {
     id: 607036,
@@ -202,11 +203,14 @@ function loadSavedPlayers() {
   } catch (_) {}
 }
 
-async function findUserUnlock(achievementId, username) {
-  const url = new URL(`${BACKEND_URL}/api/unlock`);
-  url.searchParams.set("achievementId", achievementId);
-  url.searchParams.set("username", username);
 
+async function findUserUnlock(achievement, username) {
+  const url = new URL(`${BACKEND_URL}/api/unlock`);
+  url.searchParams.set("achievementId", achievement.id);
+  url.searchParams.set("gameId", achievement.gameId);
+  url.searchParams.set("username", username);
+  // ... restante da função permanece igual
+  
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -230,6 +234,8 @@ async function findUserUnlock(achievementId, username) {
 async function checkSelectedPlayer() {
   const username = selectedPlayer;
 
+  
+  
   resetAchievementCards();
   setStatus(`Consultando achievements Hardcore de ${username}…`, "loading");
 
@@ -237,7 +243,8 @@ async function checkSelectedPlayer() {
     let unlockedCount = 0;
 
     for (const achievement of ACHIEVEMENTS) {
-      const result = await findUserUnlock(achievement.id, username);
+      const result = await findUserUnlock(achievement, username);
+
       if (result.unlocked) unlockedCount++;
       updateAchievementCard(achievement, result);
     }

@@ -11,7 +11,14 @@ const ACHIEVEMENT_IDS = [
   21,     // The Final Encounter (Sonic the Hedgehog)
   1288,   // This Is Wonderful! (Aladdin)
   22316,  // Who's the Rookie Now?! (Rock n' Roll Racing)
-  1881    // Mission Complete (Super Metroid)
+  1881,    // Mission Complete (Super Metroid)
+  51082, // banjo kazooie
+  48666, // super mario 64
+  59234, // metal slug 1
+  59145, // cadilacs and dinossaurs
+  12880, // lion king
+  173, // sonic 2
+  26988,  // super mario bros 3 no all stars
 ];
 
 const DEFAULT_PLAYERS = [

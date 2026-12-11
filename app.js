@@ -30,10 +30,10 @@ const ACHIEVEMENTS = [
 ];
 
 const DEFAULT_PLAYERS = [
-  { username: "homes1ckal1en", avatar: "ed.jpg" }
-  { username: "koxufoxu", avatar: "" }
-  { username: "gonta89", avatar: "" }
-  { username: "arthurfonsecaa", avatar: "" }
+  { username: "homes1ckal1en", avatar: "ed.jpg" },
+  { username: "koxufoxu", avatar: "" },
+  { username: "gonta89", avatar: "" },
+  { username: "arthurfonsecaa", avatar: "" },
   { username: "pedromafoo", avatar: "" }
 ];
 

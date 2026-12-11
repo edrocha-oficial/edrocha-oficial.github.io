@@ -8,8 +8,8 @@ const RA_BADGE_BASE = "https://retroachievements.org";
 
 const ACHIEVEMENTS = [
   {
-    id: 607036,
-    badgeName: "", // Opcional: preencha com o código da badge se souber, ou deixe vazio para vir do backend
+    id: 2275,
+    badgeName: "",
     console: "SUPER NINTENDO",
     points: 25,
     title: "Bowser Disposer",
@@ -18,8 +18,8 @@ const ACHIEVEMENTS = [
     description: "Beat Bowser and save the princess."
   },
   {
-    id: 32,
-    badgeName: "00032", // Exemplo de código de badge de 5 dígitos do RA
+    id: 21,
+    badgeName: "",
     console: "MEGA DRIVE",
     points: 10,
     title: "The Final Encounter",

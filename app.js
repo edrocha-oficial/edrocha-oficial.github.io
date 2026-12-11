@@ -3,7 +3,7 @@
 // A API Key do RetroAchievements fica protegida no backend.
 // Somente conquistas obtidas no modo Hardcore são consideradas válidas.
 
-const BACKEND_URL = "https://achievement-tracker-api.ed-andersonrs.workers.dev/";
+const BACKEND_URL = "https://achievement-tracker-api.ed-andersonrs.workers.dev";
 
 const ACHIEVEMENTS = [
   {

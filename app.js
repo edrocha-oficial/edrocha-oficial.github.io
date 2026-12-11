@@ -333,6 +333,6 @@ function updateAchievementCard(achievement, result) {
   }
 }
 
-loadSavedPlayers();
+//loadSavedPlayers();
 renderPlayers();
 renderAchievements();

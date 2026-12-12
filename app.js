@@ -25,9 +25,9 @@ const ACHIEVEMENT_IDS = [
 const DEFAULT_PLAYERS = [
   { username: "homes1ckal1en", avatar: "ed.jpg" },
   { username: "arthurfonsecaa", avatar: "arthur.jpg" },
-  { username: "pedromafoo", avatar: "jp.jpg" }
-  { username: "Sarconius", avatar: "" }
-  { username: "DeeCee", avatar: "" }
+  { username: "pedromafoo", avatar: "jp.jpg" },
+  { username: "Sarconius", avatar: "" },
+  { username: "DeeCee", avatar: "" },
   { username: "Sutarion", avatar: "" }
 ];
 

@@ -19,13 +19,20 @@ const ACHIEVEMENT_IDS = [
   12880, // lion king
   173, // sonic 2
   26988,  // super mario bros 3 no all stars
+  2239 // mega man x
 ];
 
 const DEFAULT_PLAYERS = [
   { username: "homes1ckal1en", avatar: "ed.jpg" },
-  { username: "arthurfonsecaa", avatar: "" },
-  { username: "pedromafoo", avatar: "" }
+  { username: "arthurfonsecaa", avatar: "arthur.jpg" },
+  { username: "pedromafoo", avatar: "jp.jpg" }
+  { username: "Sarconius", avatar: "" }
+  { username: "DeeCee", avatar: "" }
+  { username: "Sutarion", avatar: "" }
 ];
+
+
+
 
 let players = [...DEFAULT_PLAYERS];
 let selectedPlayer = "homes1ckal1en";

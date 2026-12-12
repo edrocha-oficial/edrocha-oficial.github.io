@@ -40,6 +40,13 @@ let selectedPlayer = "homes1ckal1en";
 // Cache em memória dos metadados para não perder título/jogo ao trocar de jogador
 const achievementCache = new Map();
 
+const browserResultCache = new Map();
+
+let activeCheckId = 0;
+
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
 const playerStrip = document.getElementById("playerStrip");
 const statusLine = document.getElementById("statusLine");
 const achievementGrid = document.getElementById("achievementGrid");
@@ -211,6 +218,14 @@ function loadSavedPlayers() {
 }
 
 async function findUserUnlock(achievementId, username) {
+  const cacheKey = `${username.toLowerCase()}:${achievementId}`;
+
+  const cached = browserResultCache.get(cacheKey);
+
+  if (cached && Date.now() - cached.time < 120000) {
+    return cached.data;
+  }
+
   const url = new URL(`${BACKEND_URL}/api/unlock`);
   url.searchParams.set("achievementId", achievementId);
   url.searchParams.set("username", username);
@@ -219,10 +234,12 @@ async function findUserUnlock(achievementId, username) {
 
   if (!response.ok) {
     let message = `O backend respondeu HTTP ${response.status}.`;
+
     try {
       const errorData = await response.json();
       if (errorData.error) message = errorData.error;
     } catch (_) {}
+
     throw new Error(message);
   }
 
@@ -232,38 +249,78 @@ async function findUserUnlock(achievementId, username) {
     throw new Error("Resposta inesperada do backend.");
   }
 
+  browserResultCache.set(cacheKey, {
+    data,
+    time: Date.now()
+  });
+
   return data;
 }
 
 async function checkSelectedPlayer() {
   const username = selectedPlayer;
+  const runId = ++activeCheckId;
 
   resetAchievementCards();
-  setStatus(`Consultando achievements Hardcore de ${username}…`, "loading");
+
+  setStatus(
+    `Consultando achievements Hardcore de ${username}…`,
+    "loading"
+  );
 
   try {
     let unlockedCount = 0;
 
-    for (const id of ACHIEVEMENT_IDS) {
+    for (let i = 0; i < ACHIEVEMENT_IDS.length; i++) {
+
+      // Interrompe consultas de jogadores anteriormente selecionados.
+      if (runId !== activeCheckId) return;
+
+      // Pequeno intervalo entre as consultas.
+      if (i > 0) {
+        await sleep(400);
+      }
+
+      if (runId !== activeCheckId) return;
+
+      const id = ACHIEVEMENT_IDS[i];
+
       const result = await findUserUnlock(id, username);
 
+      if (runId !== activeCheckId) return;
+
       if (result.unlocked) unlockedCount++;
+
       updateAchievementCard(id, result);
     }
 
     const total = ACHIEVEMENT_IDS.length;
 
     if (unlockedCount === 0) {
-      setStatus(`${username} ainda não conquistou nenhum dos ${total} achievements no modo Hardcore.`, "");
+      setStatus(
+        `${username} ainda não conquistou nenhum dos ${total} achievements no modo Hardcore.`
+      );
     } else if (unlockedCount === total) {
-      setStatus(`${username} conquistou todos os ${total} achievements no modo Hardcore!`, "success");
+      setStatus(
+        `${username} conquistou todos os ${total} achievements no modo Hardcore!`,
+        "success"
+      );
     } else {
-      setStatus(`${username} conquistou ${unlockedCount} de ${total} achievements no modo Hardcore!`, "success");
+      setStatus(
+        `${username} conquistou ${unlockedCount} de ${total} achievements no modo Hardcore!`,
+        "success"
+      );
     }
 
   } catch (error) {
+    if (runId !== activeCheckId) return;
+
     console.error(error);
-    setStatus(`${error.message} Verifique a configuração do backend.`, "error");
+
+    setStatus(
+      `${error.message} Verifique a configuração do backend.`,
+      "error"
+    );
   }
 }
 

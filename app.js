@@ -278,7 +278,7 @@ async function checkSelectedPlayer() {
 
       // Pequeno intervalo entre as consultas.
       if (i > 0) {
-        await sleep(400);
+        await sleep(200);
       }
 
       if (runId !== activeCheckId) return;
